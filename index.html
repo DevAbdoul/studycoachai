@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>StudySync AI | DevAbdoul</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:    #0b1120;
+      --navy2:   #111827;
+      --panel:   #161f30;
+      --border:  #1e2d45;
+      --gold:    #c9a84c;
+      --gold2:   #e8c96a;
+      --white:   #f0f4ff;
+      --muted:   #7a8eab;
+      --success: #3ecf8e;
+      --radius:  12px;
+    }
+
+    body {
+      background: var(--navy);
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Background texture ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 20% 0%, rgba(201,168,76,.08) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 80% 100%, rgba(62,207,142,.05) 0%, transparent 55%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Header ── */
+    header {
+      position: relative; z-index: 10;
+      border-bottom: 1px solid var(--border);
+      padding: 18px 40px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(11,17,32,.85);
+      backdrop-filter: blur(12px);
+    }
+    .logo { display: flex; align-items: center; gap: 12px; }
+    .logo-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--gold), var(--gold2));
+      display: grid; place-items: center; font-size: 18px;
+    }
+    .logo-text { font-family: 'Playfair Display', serif; font-size: 1.3rem; letter-spacing: .5px; }
+    .logo-text span { color: var(--gold); }
+    .badge {
+      font-size: .7rem; font-weight: 600; letter-spacing: 1.5px;
+      padding: 4px 10px; border-radius: 20px;
+      border: 1px solid var(--gold);
+      color: var(--gold); text-transform: uppercase;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      position: relative; z-index: 5;
+      text-align: center;
+      padding: 70px 20px 50px;
+    }
+    .hero-eyebrow {
+      display: inline-block; margin-bottom: 16px;
+      font-size: .75rem; font-weight: 600; letter-spacing: 2.5px;
+      text-transform: uppercase; color: var(--gold);
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      line-height: 1.15; margin-bottom: 18px;
+    }
+    .hero h1 em { font-style: normal; color: var(--gold); }
+    .hero p {
+      max-width: 540px; margin: 0 auto;
+      color: var(--muted); font-size: 1.05rem; line-height: 1.7;
+    }
+
+    /* ── Main card ── */
+    .card-wrap {
+      position: relative; z-index: 5;
+      max-width: 860px; margin: 0 auto 60px;
+      padding: 0 20px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 24px 80px rgba(0,0,0,.45);
+    }
+
+    /* ── Tabs ── */
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: var(--navy2);
+    }
+    .tab {
+      flex: 1; padding: 16px; text-align: center;
+      font-size: .85rem; font-weight: 600; letter-spacing: .5px;
+      color: var(--muted); cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all .25s;
+    }
+    .tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+    /* ── Form section ── */
+    .form-section { padding: 36px 40px; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 8px; }
+    .form-group.full { grid-column: 1 / -1; }
+    label {
+      font-size: .78rem; font-weight: 600;
+      letter-spacing: 1px; text-transform: uppercase;
+      color: var(--muted);
+    }
+    input, select, textarea {
+      background: var(--navy);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      font-size: .95rem;
+      padding: 12px 16px;
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+      width: 100%;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(201,168,76,.12);
+    }
+    select option { background: var(--navy2); }
+    textarea { resize: vertical; min-height: 80px; }
+
+    /* ── Generate button ── */
+    .btn-wrap { margin-top: 28px; text-align: center; }
+    .btn-generate {
+      background: linear-gradient(135deg, var(--gold), var(--gold2));
+      color: var(--navy);
+      border: none; border-radius: var(--radius);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem; font-weight: 700;
+      letter-spacing: .5px;
+      padding: 15px 48px;
+      cursor: pointer;
+      transition: transform .2s, box-shadow .2s, opacity .2s;
+      box-shadow: 0 6px 24px rgba(201,168,76,.3);
+    }
+    .btn-generate:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 32px rgba(201,168,76,.45);
+    }
+    .btn-generate:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+
+    /* ── Divider ── */
+    .divider {
+      height: 1px; background: var(--border);
+      margin: 0 40px;
+    }
+
+    /* ── Output section ── */
+    .output-section { padding: 36px 40px; }
+    .output-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+    .output-box {
+      background: var(--navy);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: border-color .3s;
+    }
+    .output-box.active { border-color: rgba(201,168,76,.4); }
+
+    .output-header {
+      display: flex; align-items: center; gap: 10px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(201,168,76,.04);
+    }
+    .output-icon {
+      width: 30px; height: 30px; border-radius: 8px;
+      background: linear-gradient(135deg, var(--gold), var(--gold2));
+      display: grid; place-items: center;
+      font-size: 14px; flex-shrink: 0;
+    }
+    .output-title { font-size: .85rem; font-weight: 600; color: var(--white); }
+
+    .output-body {
+      padding: 18px;
+      min-height: 180px;
+      font-size: .88rem;
+      line-height: 1.75;
+      color: var(--muted);
+    }
+    .output-body.has-content { color: var(--white); }
+
+    /* Skeleton loader */
+    .skeleton-line {
+      height: 12px; border-radius: 6px;
+      background: linear-gradient(90deg, var(--panel) 25%, var(--border) 50%, var(--panel) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+      margin-bottom: 10px;
+    }
+    .skeleton-line:nth-child(2) { width: 85%; animation-delay: .1s; }
+    .skeleton-line:nth-child(3) { width: 92%; animation-delay: .2s; }
+    .skeleton-line:nth-child(4) { width: 70%; animation-delay: .3s; }
+    .skeleton-line:nth-child(5) { width: 88%; animation-delay: .4s; }
+    @keyframes shimmer {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Rendered markdown-like output */
+    .output-body strong { color: var(--gold2); font-weight: 600; }
+    .output-body .line { margin-bottom: 6px; display: block; }
+    .output-body .section-title {
+      color: var(--gold); font-weight: 700;
+      font-size: .8rem; letter-spacing: 1px;
+      text-transform: uppercase;
+      margin: 14px 0 6px;
+      display: block;
+    }
+    .output-body .bullet { padding-left: 14px; position: relative; display: block; margin-bottom: 4px; }
+    .output-body .bullet::before {
+      content: '›'; position: absolute; left: 0;
+      color: var(--gold); font-weight: 700;
+    }
+
+    /* ── Footer ── */
+    footer {
+      position: relative; z-index: 5;
+      text-align: center; padding: 28px;
+      border-top: 1px solid var(--border);
+      color: var(--muted); font-size: .8rem;
+    }
+    footer span { color: var(--gold); font-weight: 600; }
+
+    /* ── Error toast ── */
+    #error-toast {
+      position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+      background: #ff4d4d; color: #fff;
+      padding: 12px 24px; border-radius: 10px;
+      font-size: .9rem; font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0,0,0,.4);
+      display: none; z-index: 999;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 640px) {
+      header { padding: 14px 20px; }
+      .form-section, .output-section { padding: 24px 20px; }
+      .divider { margin: 0 20px; }
+      .form-grid, .output-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">📚</div>
+    <div class="logo-text">DevAbdoul Study Coach <span>AI</span></div>
+  </div>
+  <div class="badge">DevAbdoul</div>
+</header>
+
+<!-- Hero -->
+<section class="hero">
+  <span class="hero-eyebrow">AI-Powered Study Coach</span>
+  <h1>Study <em>Smarter,</em><br/>Not Harder</h1>
+  <p>Enter your subject, goal, available time, and learning style — get an instant personalized study plan and expert tips powered by Claude AI.</p>
+</section>
+
+<!-- Main Card -->
+<div class="card-wrap">
+  <div class="card">
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab(this, 'inputs')">📝 Your Details</div>
+      <div class="tab" onclick="switchTab(this, 'outputs')">🎯 Your Study Plan</div>
+    </div>
+
+    <!-- INPUTS TAB -->
+    <div id="tab-inputs">
+      <div class="form-section">
+        <div class="form-grid">
+
+          <div class="form-group full">
+            <label>Subject / Topic</label>
+            <input id="subject" type="text" placeholder="e.g. Calculus – Derivatives, World War II, Python Loops…"/>
+          </div>
+
+          <div class="form-group">
+            <label>Study Goal</label>
+            <select id="goal">
+              <option value="">— Select a goal —</option>
+              <option>Understand the Basics</option>
+              <option>Review for Exam</option>
+              <option>Deep Dive</option>
+              <option>Quick Recap</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Available Time</label>
+            <select id="time">
+              <option value="">— Select time —</option>
+              <option>30 Minutes</option>
+              <option>1 Hour</option>
+              <option>2 Hours</option>
+              <option>3+ Hours</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Learning Style</label>
+            <select id="style">
+              <option value="">— Select style —</option>
+              <option>Visual</option>
+              <option>Reading & Writing</option>
+              <option>Practice Problems</option>
+              <option>Mixed</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Your Level</label>
+            <select id="level">
+              <option value="">— Select level —</option>
+              <option>Beginner</option>
+              <option>Intermediate</option>
+              <option>Advanced</option>
+            </select>
+          </div>
+
+        </div>
+
+        <div class="btn-wrap">
+          <button class="btn-generate" id="gen-btn" onclick="generate()">
+            ✨ Generate My Study Plan
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- OUTPUTS TAB -->
+    <div id="tab-outputs" style="display:none;">
+      <div class="output-section">
+        <div class="output-grid">
+
+          <div class="output-box" id="box-schedule">
+            <div class="output-header">
+              <div class="output-icon">📅</div>
+              <div class="output-title">Your Study Schedule</div>
+            </div>
+            <div class="output-body" id="out-schedule">
+              Your personalized timed schedule will appear here after you generate your plan.
+            </div>
+          </div>
+
+          <div class="output-box" id="box-tips">
+            <div class="output-header">
+              <div class="output-icon">🧠</div>
+              <div class="output-title">Smart Study Tips</div>
+            </div>
+            <div class="output-body" id="out-tips">
+              Your personalized study tips and resource suggestions will appear here.
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Always-visible mini status -->
+    <div style="padding:14px 40px; display:flex; align-items:center; gap:8px;">
+      <span style="font-size:.75rem; color:var(--muted);" id="status-text">Fill in your details above and click Generate.</span>
+    </div>
+
+  </div>
+</div>
+
+<!-- Footer -->
+<footer>
+  Built by <span>DevAbdoul</span> · Powered by Claude AI (Anthropic) · StudySync AI &copy; 2026
+</footer>
+
+<!-- Error Toast -->
+<div id="error-toast"></div>
+
+<script>
+  function switchTab(el, tab) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('tab-inputs').style.display  = tab === 'inputs'  ? '' : 'none';
+    document.getElementById('tab-outputs').style.display = tab === 'outputs' ? '' : 'none';
+  }
+
+  function showError(msg) {
+    const t = document.getElementById('error-toast');
+    t.textContent = msg; t.style.display = 'block';
+    setTimeout(() => t.style.display = 'none', 4000);
+  }
+
+  function setStatus(msg) {
+    document.getElementById('status-text').textContent = msg;
+  }
+
+  function showSkeleton(id) {
+    const el = document.getElementById(id);
+    el.innerHTML = Array(5).fill('<div class="skeleton-line"></div>').join('');
+    el.classList.remove('has-content');
+  }
+
+  function renderText(id, text) {
+    const el = document.getElementById(id);
+    // Simple formatter: bold **text**, bullet - item, headings ### heading
+    let html = text
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/^###\s(.+)$/gm, '<span class="section-title">$1</span>')
+      .replace(/^[-•]\s(.+)$/gm, '<span class="bullet">$1</span>')
+      .replace(/\n/g, '<span class="line"> </span>');
+    el.innerHTML = html;
+    el.classList.add('has-content');
+  }
+
+  async function callClaude(prompt) {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    if (!res.ok) throw new Error('API error ' + res.status);
+    const data = await res.json();
+    return data.content.map(b => b.text || '').join('');
+  }
+
+  async function generate() {
+    const subject = document.getElementById('subject').value.trim();
+    const goal    = document.getElementById('goal').value;
+    const time    = document.getElementById('time').value;
+    const style   = document.getElementById('style').value;
+    const level   = document.getElementById('level').value;
+
+    if (!subject || !goal || !time || !style || !level) {
+      showError('⚠️ Please fill in all fields before generating.');
+      return;
+    }
+
+    const btn = document.getElementById('gen-btn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Generating…';
+    setStatus('⚡ Claude AI is building your personalized plan…');
+
+    // Switch to outputs tab
+    document.querySelectorAll('.tab')[1].click();
+    document.querySelectorAll('.tab')[1].classList.add('active');
+    document.querySelectorAll('.tab')[0].classList.remove('active');
+    document.getElementById('tab-inputs').style.display  = 'none';
+    document.getElementById('tab-outputs').style.display = '';
+
+    document.getElementById('box-schedule').classList.add('active');
+    document.getElementById('box-tips').classList.add('active');
+    showSkeleton('out-schedule');
+    showSkeleton('out-tips');
+
+    const schedulePrompt = `You are an expert academic study coach.
+Create a structured, timed study session plan for the following student:
+
+- Subject/Topic: ${subject}
+- Study Goal: ${goal}
+- Available Time: ${time}
+- Learning Style: ${style}
+- Level: ${level}
+
+Format the plan with clear time blocks (e.g., 0:00–0:10), specific tasks per block, and short breaks.
+Use **bold** for time labels and ### for section headings.
+Keep it motivating, realistic, and tailored to the student's level and style.
+Do not add any preamble — start directly with the schedule.`;
+
+    const tipsPrompt = `You are a learning science expert and study strategist.
+Provide 5 highly practical study tips and 3 resource type suggestions for:
+
+- Subject/Topic: ${subject}
+- Study Goal: ${goal}
+- Learning Style: ${style}
+- Level: ${level}
+
+Format each tip starting with - and use **bold** for key terms.
+Use ### for section headings like "### Study Tips" and "### Recommended Resources".
+End with one powerful motivational sentence.
+Do not add any preamble — start directly with the tips.`;
+
+    try {
+      const [schedule, tips] = await Promise.all([
+        callClaude(schedulePrompt),
+        callClaude(tipsPrompt)
+      ]);
+      renderText('out-schedule', schedule);
+      renderText('out-tips', tips);
+      setStatus('✅ Your study plan is ready! Good luck, ' + (subject ? subject.split(' ')[0] : 'student') + '!');
+    } catch (err) {
+      showError('Something went wrong. Please try again.');
+      setStatus('❌ Generation failed. Please try again.');
+      console.error(err);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '✨ Generate My Study Plan';
+    }
+  }
+</script>
+</body>
+</html>
